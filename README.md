@@ -16,6 +16,73 @@ To write a PYTHON program for socket for HTTP for web page upload and download
 6.Stop the program
 <BR>
 ## Program 
+
+# server.py
+    import socket
+    
+    s = socket.socket()
+    
+    s.bind(("localhost", 8081))
+    s.listen(1)
+    
+    print("Server running...")
+    
+    while True:
+        c, addr = s.accept()
+    
+        request = c.recv(4096).decode()
+        print("Request received")
+    
+        if "GET" in request:
+            f = open("index.html", "r")
+            data = f.read()
+            f.close()
+    
+            response = "HTTP/1.1 200 OK\n\n" + data
+            c.send(response.encode())
+    
+        elif "POST" in request:
+            data = request.split("\n\n", 1)[1]
+    
+            f = open("upload.txt", "w")
+            f.write(data)
+            f.close()
+    
+            response = "HTTP/1.1 200 OK\n\nFile Uploaded"
+            c.send(response.encode())
+    
+        c.close()
+
+# client.py
+    
+    import socket
+    
+    s = socket.socket()
+    s.connect(("localhost", 8081))
+    
+    ch = input("1. Download  2. Upload: ")
+    
+    if ch == "1":
+        req = "GET / HTTP/1.1\nHost: localhost\n\n"
+        s.send(req.encode())
+    
+        data = s.recv(4096)
+        print(data.decode())
+    
+    else:
+        msg = input("Enter data to upload: ")
+    
+        req = "POST / HTTP/1.1\nHost: localhost\n\n" + msg
+        s.send(req.encode())
+    
+        data = s.recv(1024)
+        print(data.decode())
+    
+    s.close()
+
+
 ## OUTPUT
+<img width="1102" height="394" alt="Screenshot 2026-12-01 at 1 33 27 PM" src="https://github.com/user-attachments/assets/f1fea77a-df23-4ea3-a454-9f96dfc3dbbc" />
+
 ## Result
 Thus the socket for HTTP for web page upload and download created and Executed
